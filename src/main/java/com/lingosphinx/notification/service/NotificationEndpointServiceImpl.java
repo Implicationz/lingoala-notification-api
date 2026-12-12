@@ -7,6 +7,7 @@ import com.lingosphinx.notification.dto.ReceiverDto;
 import com.lingosphinx.notification.exception.ResourceNotFoundException;
 import com.lingosphinx.notification.mapper.NotificationChannelMapper;
 import com.lingosphinx.notification.repository.NotificationEndpointRepository;
+import com.lingosphinx.notification.repository.NotificationIntentRepository;
 import com.lingosphinx.notification.repository.ReceiverRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,17 +24,15 @@ import java.util.Optional;
 public class NotificationEndpointServiceImpl implements NotificationEndpointService {
 
     private final NotificationEndpointRepository endpointRepository;
+    private final NotificationIntentRepository intentRepository;
     private final ReceiverRepository receiverRepository;
     private final ReceiverService receiverService;
     private final NotificationChannelMapper mapper;
 
     @Override
     public NotificationEndpointDto create(NotificationEndpointDto dto) {
-        var endpoint = NotificationEndpoint.builder()
-                .receiver(receiverService.createCurrentReceiver())
-                .token(dto.getToken())
-                .type(dto.getType())
-                .build();
+        var endpoint = mapper.toEntity(dto);
+        endpoint.setReceiver(receiverService.createCurrentReceiver());
         return toDto(endpointRepository.save(endpoint));
     }
 
