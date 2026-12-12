@@ -33,28 +33,35 @@ public class NotificationEndpointServiceImpl implements NotificationEndpointServ
     public NotificationEndpointDto create(NotificationEndpointDto dto) {
         var endpoint = mapper.toEntity(dto);
         endpoint.setReceiver(receiverService.createCurrentReceiver());
-        return toDto(endpointRepository.save(endpoint));
+        var savedEndpoint = endpointRepository.save(endpoint);
+        log.info("NotificationEndpoint created successfully: id={}, channels={}",
+                savedEndpoint.getId(), savedEndpoint.getChannels().size());
+        return toDto(savedEndpoint);
     }
 
     @Override
     public Optional<NotificationEndpointDto> findUnique(NotificationEndpointDto dto) {
         var receiver = receiverService.createCurrentReceiver();
-        return endpointRepository.findByReceiver_IdAndTokenAndType(receiver.getId(), dto.getToken(), dto.getType())
-                .map(this::toDto);
+        var endpoint = endpointRepository.findByReceiver_IdAndTokenAndType(receiver.getId(), dto.getToken(), dto.getType());
+        endpoint.ifPresent(found -> log.info("NotificationEndpoint found: id={}", found.getId()));
+        return endpoint.map(this::toDto);
     }
 
     @Override
     @Transactional(readOnly = true)
     public NotificationEndpointDto readById(Long id) {
-        return endpointRepository.findById(id)
-                .map(this::toDto)
+        var endpoint = endpointRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("NotificationEndpoint not found"));
+        log.info("NotificationEndpoint read successfully: id={}", id);
+        return toDto(endpoint);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<NotificationEndpointDto> readAll() {
-        return endpointRepository.findAll().stream().map(this::toDto).toList();
+        var result = endpointRepository.findAll().stream().map(this::toDto).toList();
+        log.info("All notificationEndpoints read successfully, count={}", result.size());
+        return result;
     }
 
     @Override
@@ -64,7 +71,9 @@ public class NotificationEndpointServiceImpl implements NotificationEndpointServ
         endpoint.setReceiver(resolveReceiver(dto.getReceiver()));
         endpoint.setToken(dto.getToken());
         endpoint.setType(dto.getType());
-        return toDto(endpointRepository.save(endpoint));
+        var savedEndpoint = endpointRepository.save(endpoint);
+        log.info("NotificationEndpoint updated successfully: id={}", savedEndpoint.getId());
+        return toDto(savedEndpoint);
     }
 
     @Override
@@ -73,6 +82,7 @@ public class NotificationEndpointServiceImpl implements NotificationEndpointServ
             throw new ResourceNotFoundException("NotificationEndpoint not found");
         }
         endpointRepository.deleteById(id);
+        log.info("NotificationEndpoint deleted successfully: id={}", id);
     }
 
     private Receiver resolveReceiver(ReceiverDto dto) {

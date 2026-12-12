@@ -34,6 +34,6 @@ public class NotificationEndpoint {
     private NotificationChannelType type = NotificationChannelType.FCM;
 
     @Builder.Default
-    @OneToMany(mappedBy = "endpoint", cascade = CascadeType.PERSIST)
+    @OneToMany(mappedBy = "endpoint", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<NotificationChannel> channels = new ArrayList<>();
 }
