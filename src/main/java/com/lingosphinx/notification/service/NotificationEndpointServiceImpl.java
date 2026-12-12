@@ -24,12 +24,13 @@ public class NotificationEndpointServiceImpl implements NotificationEndpointServ
 
     private final NotificationEndpointRepository endpointRepository;
     private final ReceiverRepository receiverRepository;
+    private final ReceiverService receiverService;
     private final NotificationChannelMapper mapper;
 
     @Override
     public NotificationEndpointDto create(NotificationEndpointDto dto) {
         var endpoint = NotificationEndpoint.builder()
-                .receiver(resolveReceiver(dto.getReceiver()))
+                .receiver(receiverService.createCurrentReceiver())
                 .token(dto.getToken())
                 .type(dto.getType())
                 .build();
@@ -37,9 +38,8 @@ public class NotificationEndpointServiceImpl implements NotificationEndpointServ
     }
 
     @Override
-    @Transactional(readOnly = true)
     public Optional<NotificationEndpointDto> findUnique(NotificationEndpointDto dto) {
-        var receiver = resolveReceiver(dto.getReceiver());
+        var receiver = receiverService.createCurrentReceiver();
         return endpointRepository.findByReceiver_IdAndTokenAndType(receiver.getId(), dto.getToken(), dto.getType())
                 .map(this::toDto);
     }

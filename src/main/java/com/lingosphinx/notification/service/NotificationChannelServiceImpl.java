@@ -27,7 +27,7 @@ public class NotificationChannelServiceImpl implements NotificationChannelServic
     private final NotificationIntentRepository notificationIntentRepository;
     private final NotificationEndpointRepository notificationEndpointRepository;
     private final NotificationChannelMapper notificationChannelMapper;
-    private final UserService userService;
+    private final ReceiverService receiverService;
     private final ReceiverRepository receiverRepository;
 
     @Override
@@ -44,15 +44,10 @@ public class NotificationChannelServiceImpl implements NotificationChannelServic
     public NotificationChannelDto createByCurrentUser(NotificationChannelDto notificationChannelDto) {
         var notificationChannel = notificationChannelMapper.toEntity(notificationChannelDto);
         notificationChannel.setIntent(resolveIntent(notificationChannelDto.getIntent()));
-        var userId = userService.getCurrentUserId();
-        var receiver = receiverRepository.findByUserId(userId).orElseGet(() -> {
-            var newReceiver = new Receiver();
-            newReceiver.setUserId(userId);
-            return receiverRepository.save(newReceiver);
-        });
+        var receiver = receiverService.createCurrentReceiver();
         notificationChannel.setEndpoint(resolveEndpoint(notificationChannelDto.getEndpoint(), receiver));
         var savedNotificationChannel = notificationChannelRepository.save(notificationChannel);
-        log.info("NotificationChannel created successfully for user={}: id={}", userId, savedNotificationChannel.getId());
+        log.info("NotificationChannel created successfully for user={}: id={}", receiver.getUserId(), savedNotificationChannel.getId());
         return notificationChannelMapper.toDto(savedNotificationChannel);
     }
 
