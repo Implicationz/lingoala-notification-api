@@ -13,5 +13,5 @@ import java.util.List;
 public interface NotificationJobRepository extends JpaRepository<NotificationJob, Long>, JpaSpecificationExecutor<NotificationJob> {
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    List<NotificationJob> findAllByChannel_TypeAndStatus(NotificationChannelType type, NotificationJobStatus status);
+    List<NotificationJob> findAllByChannel_Endpoint_TypeAndStatus(NotificationChannelType type, NotificationJobStatus status);
 }

@@ -9,25 +9,21 @@ import lombok.*;
 @Getter
 @Setter
 @Entity
+@Table(uniqueConstraints = @UniqueConstraint(
+        name = "notification_channel_intent_endpoint_key",
+        columnNames = {"intent_id", "endpoint_id"}
+))
 public class NotificationChannel {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     private Long id;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private NotificationChannelType type = NotificationChannelType.FCM;
+    @ManyToOne(optional = false)
+    private NotificationIntent intent;
 
     @ManyToOne(optional = false)
-    private Receiver receiver;
-
-    @Column(nullable = false)
-    private String token;
-
-    @Builder.Default
-    @Column(nullable = false)
-    private int priority = 1;
+    private NotificationEndpoint endpoint;
 
     @Builder.Default
     @Column(nullable = false)

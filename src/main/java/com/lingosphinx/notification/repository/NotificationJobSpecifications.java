@@ -10,7 +10,7 @@ public class NotificationJobSpecifications {
             var channel = root.get("channel");
             return cb.and(
                     cb.equal(channel.get("status"), NotificationChannelStatus.ACTIVE),
-                    cb.equal(channel.get("type"), type),
+                    cb.equal(channel.get("endpoint").get("type"), type),
                     cb.notEqual(root.get("status"), NotificationJobStatus.PROCESSING)
             );
         };

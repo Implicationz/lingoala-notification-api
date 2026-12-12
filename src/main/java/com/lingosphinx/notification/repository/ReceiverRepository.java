@@ -9,9 +9,9 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface ReceiverRepository extends JpaRepository<Receiver, Long>, JpaSpecificationExecutor<Receiver> {
-    @EntityGraph(attributePaths = {"channels"})
+    @EntityGraph(attributePaths = {"endpoints", "endpoints.channels", "endpoints.channels.definition"})
     Optional<Receiver> findById(Long id);
 
-    @EntityGraph(attributePaths = {"channels"})
+    @EntityGraph(attributePaths = {"endpoints", "endpoints.channels", "endpoints.channels.definition"})
     Optional<Receiver> findByUserId(UUID userId);
 }

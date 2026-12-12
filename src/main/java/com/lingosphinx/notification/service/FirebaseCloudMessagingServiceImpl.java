@@ -2,6 +2,10 @@ package com.lingosphinx.notification.service;
 
 import com.google.firebase.messaging.FirebaseMessaging;
 import com.google.firebase.messaging.Message;
+import com.google.firebase.messaging.AndroidConfig;
+import com.google.firebase.messaging.AndroidNotification;
+import com.google.firebase.messaging.ApnsConfig;
+import com.google.firebase.messaging.Aps;
 import com.lingosphinx.notification.domain.NotificationChannelType;
 import com.lingosphinx.notification.domain.NotificationJob;
 import com.lingosphinx.notification.domain.NotificationJobStatus;
@@ -34,7 +38,7 @@ public class FirebaseCloudMessagingServiceImpl {
         log.info("FCM started processing");
 
         var notificationJobs = notificationJobRepository
-                .findAllByChannel_TypeAndStatus(NotificationChannelType.FCM, NotificationJobStatus.PENDING)
+                .findAllByChannel_Endpoint_TypeAndStatus(NotificationChannelType.FCM, NotificationJobStatus.PENDING)
                 .stream().toList();
 
         log.info("FCM found {} jobs.", notificationJobs.size());
@@ -54,7 +58,7 @@ public class FirebaseCloudMessagingServiceImpl {
         job.setTrialCount(job.getTrialCount() + 1);
         try {
             var notification = job.getNotification();
-            var token = job.getChannel().getToken();
+            var token = job.getChannel().getEndpoint().getToken();
 
             job.setStatus(NotificationJobStatus.PROCESSING);
 
@@ -64,7 +68,16 @@ public class FirebaseCloudMessagingServiceImpl {
                             .setTitle(notification.getTitle())
                             .setBody(notification.getMessage())
                             .build())
-                    .putData("deepLink", "/practice/today")
+                    .setAndroidConfig(AndroidConfig.builder()
+                            .setPriority(AndroidConfig.Priority.HIGH)
+                            .setNotification(AndroidNotification.builder()
+                                    .setChannelId(job.getChannel().getIntent().getKey())
+                                    .build())
+                            .build())
+                    .setApnsConfig(ApnsConfig.builder()
+                            .setAps(Aps.builder().setSound("default").build())
+                            .build())
+                    .putAllData(notification.getData())
                     .build();
 
             firebaseMessaging.send(message);

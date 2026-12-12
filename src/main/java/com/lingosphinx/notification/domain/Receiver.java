@@ -29,5 +29,5 @@ public class Receiver {
 
     @Builder.Default
     @OneToMany(mappedBy = "receiver", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<NotificationChannel> channels = new ArrayList<>();
+    private List<NotificationEndpoint> endpoints = new ArrayList<>();
 }

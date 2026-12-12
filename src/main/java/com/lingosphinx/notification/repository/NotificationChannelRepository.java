@@ -1,12 +1,12 @@
 package com.lingosphinx.notification.repository;
 
 import com.lingosphinx.notification.domain.NotificationChannel;
-import com.lingosphinx.notification.domain.NotificationChannelType;
+import com.lingosphinx.notification.domain.NotificationChannelStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.List;
 
 public interface NotificationChannelRepository extends JpaRepository<NotificationChannel, Long>, JpaSpecificationExecutor<NotificationChannel> {
-    Optional<NotificationChannel> findByReceiver_UserIdAndType(UUID userId, NotificationChannelType type);
+    List<NotificationChannel> findAllByEndpoint_Receiver_IdAndIntent_IdAndStatus(
+            Long receiverId, Long intentId, NotificationChannelStatus status);
 }

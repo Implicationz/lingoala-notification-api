@@ -14,10 +14,12 @@ public interface NotificationJobMapper {
     NotificationJobDto toDto(NotificationJob entity);
     NotificationJob toEntity(NotificationJobDto dto);
 
+    @Mapping(target = "intent", ignore = true)
     @Mapping(target = "receiver", ignore = true)
     @Mapping(target = "jobs", ignore = true)
     NotificationDto toDto(Notification entity);
 
+    @Mapping(target = "intent", ignore = true)
     @Mapping(target = "receiver", ignore = true)
     @Mapping(target = "jobs", ignore = true)
     Notification toEntity(NotificationDto dto);

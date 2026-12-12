@@ -1,23 +1,100 @@
 <?xml version="1.1" encoding="UTF-8" standalone="no"?>
 <databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext" xmlns:pro="http://www.liquibase.org/xml/ns/pro" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd http://www.liquibase.org/xml/ns/pro http://www.liquibase.org/xml/ns/pro/liquibase-pro-latest.xsd http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
-    <changeSet author="Lutz (generated)" id="1752952335904-3">
+    <changeSet author="Lutz (generated)" id="1797104329495-16">
+        <dropForeignKeyConstraint baseTableName="notification_channel" constraintName="fkcx0b2f51sghhafrccc5u0sb2r"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1797104329495-1">
+        <createTable tableName="notification_endpoint">
+            <column name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="notification_endpoint_pkey"/>
+            </column>
+            <column name="receiver_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="token" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="type" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1797104329495-2">
+        <createTable tableName="notification_intent">
+            <column name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="notification_intent_pkey"/>
+            </column>
+            <column name="key" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1797104329495-6">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="50" maxValue="9223372036854775807" minValue="1" sequenceName="notification_endpoint_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1797104329495-7">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="50" maxValue="9223372036854775807" minValue="1" sequenceName="notification_intent_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1797104329495-8">
         <addColumn tableName="notification_channel">
-            <column name="priority" type="INTEGER">
+            <column name="endpoint_id" type="BIGINT">
                 <constraints nullable="false"/>
             </column>
         </addColumn>
     </changeSet>
-    <changeSet author="Lutz (generated)" id="1752952335904-4">
-        <addColumn tableName="notification_channel">
-            <column name="status" type="SMALLINT">
+    <changeSet author="Lutz (generated)" id="1797104329495-9">
+        <addColumn tableName="notification">
+            <column name="intent_id" type="BIGINT">
                 <constraints nullable="false"/>
             </column>
         </addColumn>
     </changeSet>
-    <changeSet author="Lutz (generated)" id="1752952335904-1">
-        <addNotNullConstraint columnDataType="smallint(5)" columnName="status" tableName="notification_job" validate="true"/>
+    <changeSet author="Lutz (generated)" id="1797104329495-10">
+        <addColumn tableName="notification_channel">
+            <column name="intent_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
     </changeSet>
-    <changeSet author="Lutz (generated)" id="1752952335904-2">
-        <addNotNullConstraint columnDataType="varchar(255)" columnName="type" tableName="notification_channel" validate="true"/>
+    <changeSet author="Lutz (generated)" id="1797104329495-11">
+        <addColumn tableName="notification">
+            <column name="data" type="JSON"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1797104329495-12">
+        <addForeignKeyConstraint baseColumnNames="endpoint_id" baseTableName="notification_channel" constraintName="fk9oi2wvgxrtjcsch99gjux00tn" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="notification_endpoint" validate="true"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1797104329495-13">
+        <addForeignKeyConstraint baseColumnNames="receiver_id" baseTableName="notification_endpoint" constraintName="fk9y7mc2m0evpg7j5bablpfarm0" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="receiver" validate="true"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1797104329495-14">
+        <addForeignKeyConstraint baseColumnNames="intent_id" baseTableName="notification_channel" constraintName="fkk11hoph6qxitu88n5pkmsdauj" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="notification_intent" validate="true"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1797104329495-15">
+        <addForeignKeyConstraint baseColumnNames="intent_id" baseTableName="notification" constraintName="fkl3jfj0wtvubt7n5wcjwwlaaho" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="notification_intent" validate="true"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1797104329495-17">
+        <dropColumn columnName="priority" tableName="notification_channel"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1797104329495-18">
+        <dropColumn columnName="receiver_id" tableName="notification_channel"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1797104329495-19">
+        <dropColumn columnName="token" tableName="notification_channel"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1797104329495-20">
+        <dropColumn columnName="type" tableName="notification_channel"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1797104329495-3">
+        <addUniqueConstraint columnNames="intent_id, endpoint_id" constraintName="notification_channel_intent_endpoint_key" tableName="notification_channel"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1797104329495-4">
+        <addUniqueConstraint columnNames="receiver_id, token, type" constraintName="notification_endpoint_receiver_token_type_key" tableName="notification_endpoint"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1797104329495-5">
+        <addUniqueConstraint columnNames="key" constraintName="notification_intent_key_key" tableName="notification_intent"/>
     </changeSet>
 </databaseChangeLog>

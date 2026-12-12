@@ -15,5 +15,5 @@ public class ReceiverDto {
 
     private Long id;
     private UUID userId;
-    private List<NotificationChannelDto> channels = new ArrayList<>();
+    private List<NotificationEndpointDto> endpoints = new ArrayList<>();
 }
