@@ -36,4 +36,10 @@ public class NotificationEndpoint {
     @Builder.Default
     @OneToMany(mappedBy = "endpoint", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<NotificationChannel> channels = new ArrayList<>();
+
+    public void linkChannels() {
+        if (channels != null) {
+            channels.forEach(channel -> channel.setEndpoint(this));
+        }
+    }
 }
