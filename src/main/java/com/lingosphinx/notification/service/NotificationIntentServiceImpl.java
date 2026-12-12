@@ -24,27 +24,34 @@ public class NotificationIntentServiceImpl implements NotificationIntentService 
 
     @Override
     public NotificationIntentDto create(NotificationIntentDto dto) {
-        return mapper.toDto(intentRepository.save(mapper.toEntity(dto)));
+        var intent = intentRepository.save(mapper.toEntity(dto));
+        log.info("NotificationIntent created successfully: id={}", intent.getId());
+        return mapper.toDto(intent);
     }
 
     @Override
     @Transactional(readOnly = true)
     public Optional<NotificationIntentDto> findUnique(NotificationIntentDto dto) {
-        return intentRepository.findByKey(dto.getKey()).map(mapper::toDto);
+        var intent = intentRepository.findByKey(dto.getKey());
+        intent.ifPresent(found -> log.info("NotificationIntent found: id={}", found.getId()));
+        return intent.map(mapper::toDto);
     }
 
     @Override
     @Transactional(readOnly = true)
     public NotificationIntentDto readById(Long id) {
-        return intentRepository.findById(id)
-                .map(mapper::toDto)
+        var intent = intentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("NotificationIntent not found"));
+        log.info("NotificationIntent read successfully: id={}", id);
+        return mapper.toDto(intent);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<NotificationIntentDto> readAll() {
-        return intentRepository.findAll().stream().map(mapper::toDto).toList();
+        var result = intentRepository.findAll().stream().map(mapper::toDto).toList();
+        log.info("All notificationIntents read successfully, count={}", result.size());
+        return result;
     }
 
     @Override
@@ -53,7 +60,9 @@ public class NotificationIntentServiceImpl implements NotificationIntentService 
                 .orElseThrow(() -> new ResourceNotFoundException("NotificationIntent not found"));
         intent.setKey(dto.getKey());
         intent.setName(dto.getName());
-        return mapper.toDto(intentRepository.save(intent));
+        var savedIntent = intentRepository.save(intent);
+        log.info("NotificationIntent updated successfully: id={}", savedIntent.getId());
+        return mapper.toDto(savedIntent);
     }
 
     @Override
@@ -62,5 +71,6 @@ public class NotificationIntentServiceImpl implements NotificationIntentService 
             throw new ResourceNotFoundException("NotificationIntent not found");
         }
         intentRepository.deleteById(id);
+        log.info("NotificationIntent deleted successfully: id={}", id);
     }
 }

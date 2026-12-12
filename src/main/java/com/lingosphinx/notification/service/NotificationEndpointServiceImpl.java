@@ -6,6 +6,7 @@ import com.lingosphinx.notification.dto.NotificationEndpointDto;
 import com.lingosphinx.notification.dto.ReceiverDto;
 import com.lingosphinx.notification.exception.ResourceNotFoundException;
 import com.lingosphinx.notification.mapper.NotificationChannelMapper;
+import com.lingosphinx.notification.mapper.NotificationEndpointMapper;
 import com.lingosphinx.notification.repository.NotificationEndpointRepository;
 import com.lingosphinx.notification.repository.NotificationIntentRepository;
 import com.lingosphinx.notification.repository.ReceiverRepository;
@@ -27,7 +28,7 @@ public class NotificationEndpointServiceImpl implements NotificationEndpointServ
     private final NotificationIntentRepository intentRepository;
     private final ReceiverRepository receiverRepository;
     private final ReceiverService receiverService;
-    private final NotificationChannelMapper mapper;
+    private final NotificationEndpointMapper mapper;
 
     @Override
     public NotificationEndpointDto create(NotificationEndpointDto dto) {
